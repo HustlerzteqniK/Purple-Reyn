@@ -1,47 +1,105 @@
 package com.example.ui.screens
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CardGiftcard
+import androidx.compose.material.icons.filled.AlternateEmail
 import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.MonetizationOn
-import androidx.compose.material.icons.filled.PlayCircleFilled
-import androidx.compose.material.icons.filled.Poll
-import androidx.compose.material.icons.filled.Stars
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.OpenInNew
+import androidx.compose.material.icons.filled.Public
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
-import com.example.models.UserProfile
-import com.example.ui.components.*
-import com.example.ui.theme.*
-import com.example.viewmodel.CompanionViewModel
+import com.example.models.PartnerEarningPlatform
+import com.example.models.UiState
+import com.example.models.UserAccount
+import com.example.ui.components.RealisticGlassCard
+import com.example.ui.components.RealisticMetallicButton
+import com.example.ui.components.RealisticSectionHeader
+import com.example.ui.components.RealisticStatusBadge
+import com.example.ui.theme.AmethystGlowBrush
+import com.example.ui.theme.ElectricAmethyst
+import com.example.ui.theme.EmeraldCash
+import com.example.ui.theme.GlassBorderBrush
+import com.example.ui.theme.GoldMetallic
+import com.example.ui.theme.ObsidianBorder
+import com.example.ui.theme.ObsidianCard
+import com.example.ui.theme.ObsidianDark
+import com.example.ui.theme.ObsidianElevated
+import com.example.ui.theme.TextMuted
+import com.example.ui.theme.TextWhite
+import com.example.ui.theme.VividCyan
+import com.example.viewmodel.RewardsViewModel
 
 @Composable
 fun EarnScreen(
-    viewModel: CompanionViewModel,
-    userProfile: UserProfile,
+    viewModel: RewardsViewModel,
+    userAccount: UserAccount,
     modifier: Modifier = Modifier
 ) {
-    var voucherCode by remember { mutableStateOf("") }
+    val context = LocalContext.current
+    val activitiesState by viewModel.partnerActivitiesState.collectAsStateWithLifecycle()
+
+    var partnerEmail by remember(userAccount.email) {
+        mutableStateOf(userAccount.email.ifBlank { "evilletek@gmail.com" })
+    }
+
+    val openExternalBrowser: (String) -> Unit = { url ->
+        try {
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+            context.startActivity(intent)
+        } catch (e: Exception) {
+            viewModel.showNotification("Unable to open browser for $url")
+        }
+    }
 
     LazyColumn(
         modifier = modifier
@@ -50,7 +108,7 @@ fun EarnScreen(
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // Photorealistic Hero Rewards Banner
+        // Hero Rewards Banner
         item {
             Card(
                 modifier = Modifier
@@ -63,20 +121,19 @@ fun EarnScreen(
                 Box(modifier = Modifier.fillMaxSize()) {
                     Image(
                         painter = painterResource(id = R.drawable.img_hero_rewards_banner),
-                        contentDescription = "Realistic Rewards Hub Banner",
+                        contentDescription = "RewardsHub Partner Platforms Banner",
                         modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.Crop
                     )
 
-                    // Gradient Scrim for text legibility
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
                             .background(
                                 Brush.horizontalGradient(
                                     listOf(
-                                        ObsidianDark.copy(alpha = 0.88f),
-                                        ObsidianDark.copy(alpha = 0.4f),
+                                        ObsidianDark.copy(alpha = 0.90f),
+                                        ObsidianDark.copy(alpha = 0.45f),
                                         Color.Transparent
                                     )
                                 )
@@ -89,11 +146,11 @@ fun EarnScreen(
                             .padding(horizontal = 20.dp, vertical = 18.dp),
                         verticalArrangement = Arrangement.SpaceBetween
                     ) {
-                        RealisticStatusBadge(text = "LIVE EARNING ACTIVE", color = EmeraldCash)
+                        RealisticStatusBadge(text = "VERIFIED PARTNER NETWORK", color = EmeraldCash)
 
                         Column {
                             Text(
-                                text = "Earn Real Cash & Crypto",
+                                text = "Earn with Trusted Partners",
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Black,
                                 color = TextWhite,
@@ -101,7 +158,7 @@ fun EarnScreen(
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
-                                text = "Complete surveys, tasks & unlock daily payouts",
+                                text = "Launch official survey, microtask & affiliate portals in your browser",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = TextMuted,
                                 fontSize = 12.sp
@@ -112,151 +169,197 @@ fun EarnScreen(
             }
         }
 
-        // Realistic Voucher Redemption Card
+        // Unified Partner Account & Random Survey Discovery Card
         item {
             RealisticGlassCard(
                 modifier = Modifier.fillMaxWidth(),
                 borderBrush = Brush.horizontalGradient(
-                    listOf(ElectricAmethyst.copy(alpha = 0.6f), VividCyan.copy(alpha = 0.4f))
+                    listOf(VividCyan.copy(alpha = 0.6f), ElectricAmethyst.copy(alpha = 0.4f))
                 )
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            modifier = Modifier
-                                .size(34.dp)
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(AmethystGlowBrush),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                Icons.Default.CardGiftcard,
-                                contentDescription = null,
-                                tint = Color.White,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Column {
-                            Text(
-                                text = "Redeem Promo Voucher",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = TextWhite
-                            )
-                            Text(
-                                text = "Instant bonus points credited to your balance",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = TextMuted
-                            )
-                        }
+                    Box(
+                        modifier = Modifier
+                            .size(36.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(AmethystGlowBrush),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            Icons.Default.AlternateEmail,
+                            contentDescription = null,
+                            tint = Color.White,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Column {
+                        Text(
+                            text = "Unified Partner Session",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = TextWhite
+                        )
+                        Text(
+                            text = "Track browser launches across partner portals (+25 PTS check-in)",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = TextMuted
+                        )
                     }
                 }
 
-                Spacer(modifier = Modifier.height(14.dp))
+                Spacer(modifier = Modifier.height(12.dp))
 
                 OutlinedTextField(
-                    value = voucherCode,
-                    onValueChange = { voucherCode = it },
-                    placeholder = { Text("Enter promo code...", color = TextMuted) },
-                    modifier = Modifier.fillMaxWidth(),
+                    value = partnerEmail,
+                    onValueChange = { partnerEmail = it },
+                    label = { Text("Partner Account Email", color = TextMuted, fontSize = 12.sp) },
                     singleLine = true,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("input_partner_email"),
                     shape = RoundedCornerShape(12.dp),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedTextColor = TextWhite,
                         unfocusedTextColor = TextWhite,
                         focusedContainerColor = ObsidianElevated,
                         unfocusedContainerColor = ObsidianElevated,
-                        focusedBorderColor = ElectricAmethyst,
+                        focusedBorderColor = VividCyan,
                         unfocusedBorderColor = ObsidianBorder
                     )
                 )
 
-                Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.height(12.dp))
 
                 RealisticMetallicButton(
-                    text = "Apply Promo Voucher",
-                    icon = Icons.Default.Stars,
-                    brush = PremiumGoldBrush,
-                    contentColor = Color(0xFF1A1104),
+                    text = "Launch Random Web Survey Partner",
+                    icon = Icons.Default.Public,
+                    brush = AmethystGlowBrush,
+                    contentColor = Color.White,
                     onClick = {
-                        if (voucherCode.isNotBlank()) {
-                            viewModel.redeemVoucher(voucherCode)
-                            voucherCode = ""
-                        }
+                        viewModel.launchRandomWebSurvey(
+                            accountEmail = partnerEmail,
+                            onOpenUrl = openExternalBrowser
+                        )
                     },
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("btn_random_web_survey")
                 )
             }
         }
 
-        // Surveys
+        // Verified Partner Platforms
         item {
-            RealisticSectionHeader(title = "High Paying Surveys", icon = Icons.Default.Poll, accentColor = VividCyan)
-        }
-        items(listOf(
-            EarnOffer("CPX Research", "Complete verified surveys tailored to your demographic.", "Up to 10,000 pts", Icons.Default.Poll, Color(0xFF38BDF8)),
-            EarnOffer("BitLabs AI", "Instant payout opinions & market intelligence.", "Up to 5,000 pts", Icons.Default.Poll, Color(0xFF34D399))
-        )) { offer ->
-            EarnOfferItem(offer = offer, onClick = { viewModel.showNotification("Opening ${offer.title}...") })
+            RealisticSectionHeader(
+                title = "Partner Earning Portals",
+                icon = Icons.Default.Language,
+                accentColor = VividCyan
+            )
         }
 
-        // Adsense
-        item {
-            RealisticSectionHeader(title = "AdSense & Instant Ads", icon = Icons.Default.MonetizationOn, accentColor = GoldMetallic)
-        }
-        items(listOf(
-            EarnOffer("AdSense Verified Network", "Interact with certified advertiser campaigns for instant cash.", "Random Instant Payout", Icons.Default.MonetizationOn, GoldMetallic)
-        )) { offer ->
-            EarnOfferItem(offer = offer, onClick = { viewModel.showNotification("Ad clicked! Earning points...") })
-        }
-
-        // Offerwalls
-        item {
-            RealisticSectionHeader(title = "Premier Offerwalls", icon = Icons.Default.MonetizationOn, accentColor = ElectricAmethyst)
-        }
-        items(listOf(
-            EarnOffer("AdGem Gaming", "Play featured 3D games & complete achievements.", "High Yield Rewards", Icons.Default.MonetizationOn, Color(0xFFF59E0B)),
-            EarnOffer("RevU Premier", "App installs, fintech trials & subscriptions.", "Multi-Tier Rewards", Icons.Default.MonetizationOn, Color(0xFFEF4444)),
-            EarnOffer("AyetStudios", "Premium console-quality mobile games.", "Instant Fast Payout", Icons.Default.MonetizationOn, Color(0xFFA855F7))
-        )) { offer ->
-            EarnOfferItem(offer = offer, onClick = { viewModel.showNotification("Opening ${offer.title}...") })
+        items(viewModel.partnerPlatforms, key = { it.id }) { platform ->
+            PartnerPlatformCard(
+                platform = platform,
+                onClick = {
+                    viewModel.launchPartnerPlatform(
+                        platform = platform,
+                        accountEmail = partnerEmail,
+                        onOpenUrl = openExternalBrowser
+                    )
+                }
+            )
         }
 
-        // Watch Videos
+        // Cloud Synced Partner Session Log
         item {
-            RealisticSectionHeader(title = "Watch & Earn Video Streams", icon = Icons.Default.PlayCircleFilled, accentColor = Color(0xFFEC4899))
-        }
-        items(listOf(
-            EarnOffer("Hideout.tv High Fidelity", "Stream music, gaming clips & curated channels.", "Passive Auto-Earn", Icons.Default.PlayCircleFilled, Color(0xFFEC4899)),
-            EarnOffer("Loot.tv Media Hub", "Discover trending creators with live rewards counter.", "Passive Auto-Earn", Icons.Default.PlayCircleFilled, Color(0xFF06B6D4))
-        )) { offer ->
-            EarnOfferItem(offer = offer, onClick = { viewModel.showNotification("Opening ${offer.title}...") })
+            RealisticGlassCard {
+                RealisticSectionHeader(
+                    title = "Recent Partner Sessions",
+                    icon = Icons.Default.History,
+                    accentColor = GoldMetallic
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                when (val state = activitiesState) {
+                    is UiState.Loading -> {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            CircularProgressIndicator(modifier = Modifier.size(22.dp), color = VividCyan)
+                        }
+                    }
+
+                    is UiState.Error -> {
+                        Text(
+                            text = state.message,
+                            color = Color(0xFFFCA5A5),
+                            fontSize = 12.sp
+                        )
+                    }
+
+                    is UiState.Success -> {
+                        if (state.data.isEmpty()) {
+                            Text(
+                                text = "No partner launches logged yet. Tap any partner above to open its official site and record a session.",
+                                color = TextMuted,
+                                fontSize = 12.sp
+                            )
+                        } else {
+                            state.data.take(6).forEach { activity ->
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(vertical = 7.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = "${activity.platformName} (${activity.category})",
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = 13.sp,
+                                            color = TextWhite
+                                        )
+                                        Text(
+                                            text = activity.accountEmail,
+                                            fontSize = 11.sp,
+                                            color = TextMuted
+                                        )
+                                    }
+                                    RealisticStatusBadge(
+                                        text = "+${activity.pointsAwarded} PTS",
+                                        color = EmeraldCash
+                                    )
+                                }
+                                HorizontalDivider(color = ObsidianBorder.copy(alpha = 0.5f))
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }
 
-data class EarnOffer(
-    val title: String,
-    val description: String,
-    val rewardText: String,
-    val icon: ImageVector,
-    val color: Color
-)
-
 @Composable
-fun EarnOfferItem(offer: EarnOffer, onClick: () -> Unit) {
+fun PartnerPlatformCard(
+    platform: PartnerEarningPlatform,
+    onClick: () -> Unit
+) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .shadow(4.dp, RoundedCornerShape(16.dp), spotColor = offer.color.copy(alpha = 0.2f))
+            .shadow(4.dp, RoundedCornerShape(16.dp), spotColor = platform.accentColor.copy(alpha = 0.25f))
             .border(1.dp, ObsidianBorder, RoundedCornerShape(16.dp))
             .clip(RoundedCornerShape(16.dp))
-            .clickable(onClick = onClick),
+            .clickable(onClick = onClick)
+            .testTag("partner_card_${platform.id}"),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = ObsidianCard)
     ) {
@@ -266,7 +369,6 @@ fun EarnOfferItem(offer: EarnOffer, onClick: () -> Unit) {
                 .padding(14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Realistic 3D Icon Capsule
             Box(
                 modifier = Modifier
                     .size(46.dp)
@@ -274,31 +376,46 @@ fun EarnOfferItem(offer: EarnOffer, onClick: () -> Unit) {
                     .background(
                         Brush.linearGradient(
                             listOf(
-                                offer.color.copy(alpha = 0.25f),
-                                offer.color.copy(alpha = 0.08f)
+                                platform.accentColor.copy(alpha = 0.25f),
+                                platform.accentColor.copy(alpha = 0.08f)
                             )
                         )
                     )
-                    .border(1.dp, offer.color.copy(alpha = 0.4f), RoundedCornerShape(14.dp)),
+                    .border(1.dp, platform.accentColor.copy(alpha = 0.4f), RoundedCornerShape(14.dp)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = offer.icon,
-                    contentDescription = null,
-                    tint = offer.color,
+                    imageVector = platform.icon,
+                    contentDescription = platform.name,
+                    tint = platform.accentColor,
                     modifier = Modifier.size(24.dp)
                 )
             }
             Spacer(modifier = Modifier.width(14.dp))
             Column(modifier = Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = platform.name,
+                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = TextWhite
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Icon(
+                        imageVector = Icons.Default.OpenInNew,
+                        contentDescription = "Opens external website",
+                        tint = TextMuted,
+                        modifier = Modifier.size(13.dp)
+                    )
+                }
                 Text(
-                    text = offer.title,
-                    fontWeight = FontWeight.Bold,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = TextWhite
+                    text = platform.domain,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = platform.accentColor
                 )
                 Text(
-                    text = offer.description,
+                    text = platform.description,
                     style = MaterialTheme.typography.bodySmall,
                     color = TextMuted,
                     fontSize = 11.sp
@@ -309,15 +426,15 @@ fun EarnOfferItem(offer: EarnOffer, onClick: () -> Unit) {
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(8.dp))
-                        .background(offer.color.copy(alpha = 0.12f))
-                        .border(0.5.dp, offer.color.copy(alpha = 0.3f), RoundedCornerShape(8.dp))
+                        .background(platform.accentColor.copy(alpha = 0.12f))
+                        .border(0.5.dp, platform.accentColor.copy(alpha = 0.3f), RoundedCornerShape(8.dp))
                         .padding(horizontal = 8.dp, vertical = 3.dp)
                 ) {
                     Text(
-                        text = offer.rewardText,
+                        text = platform.rewardEstimate,
                         fontWeight = FontWeight.ExtraBold,
                         fontSize = 10.sp,
-                        color = offer.color
+                        color = platform.accentColor
                     )
                 }
                 Spacer(modifier = Modifier.height(4.dp))
@@ -331,4 +448,3 @@ fun EarnOfferItem(offer: EarnOffer, onClick: () -> Unit) {
         }
     }
 }
-

@@ -1,0 +1,242 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Authenticated RewardsHub user account and points balance.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "username": {
+          "type": "string",
+          "description": "Display name shown in profile and withdrawal cards."
+        },
+        "email": {
+          "type": "string",
+          "description": "Authenticated user email address."
+        },
+        "avatarUri": {
+          "type": "string",
+          "description": "Optional profile avatar URL or photo picker URI."
+        },
+        "pointsBalance": {
+          "type": "integer",
+          "description": "Current redeemable rewards balance in points (1000 PTS = $1.00 USD)."
+        },
+        "vipTier": {
+          "type": "string",
+          "enum": ["Free Explorer", "Gold Tier", "Platinum VIP"],
+          "description": "Current membership tier."
+        },
+        "totalWithdrawnUsd": {
+          "type": "number",
+          "description": "Cumulative USD value withdrawn."
+        },
+        "partnerClicksCount": {
+          "type": "integer",
+          "description": "Number of verified partner earning sessions launched."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "username",
+        "email",
+        "pointsBalance",
+        "vipTier",
+        "totalWithdrawnUsd",
+        "partnerClicksCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WithdrawalRecord": {
+      "title": "WithdrawalRecord",
+      "description": "User-initiated cash, crypto, or gift card withdrawal request.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the requester."
+        },
+        "amountUsd": {
+          "type": "number",
+          "description": "Requested USD value ($10.00 min for PayPal and BTC)."
+        },
+        "pointsDeducted": {
+          "type": "integer",
+          "description": "Points deducted for this withdrawal."
+        },
+        "method": {
+          "type": "string",
+          "enum": [
+            "PayPal",
+            "Bitcoin (BTC)",
+            "Amazon Digital Gift Card",
+            "Visa Virtual Card",
+            "Google Play Gift Card"
+          ],
+          "description": "Selected payout or gift card method."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Cash", "Crypto", "Gift Card"],
+          "description": "Payout category."
+        },
+        "destination": {
+          "type": "string",
+          "description": "Recipient PayPal email, BTC address, or gift card delivery email."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Pending Review", "Processing", "Completed"],
+          "description": "Current payout processing state."
+        },
+        "referenceCode": {
+          "type": "string",
+          "description": "Unique client reference code for receipt tracking."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "userId",
+        "amountUsd",
+        "pointsDeducted",
+        "method",
+        "category",
+        "destination",
+        "status",
+        "referenceCode",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PartnerActivityRecord": {
+      "title": "PartnerActivityRecord",
+      "description": "Logged visit to an authorized partner earning platform.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID."
+        },
+        "platformName": {
+          "type": "string",
+          "description": "Partner platform name (e.g., TimeBucks, Earnably)."
+        },
+        "platformUrl": {
+          "type": "string",
+          "description": "Official HTTPS URL opened in the browser."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Surveys", "Microtasks", "Affiliate", "Browser Rewards", "Web Redirect"],
+          "description": "Partner earning category."
+        },
+        "accountEmail": {
+          "type": "string",
+          "description": "Associated user email for the session."
+        },
+        "pointsAwarded": {
+          "type": "integer",
+          "description": "Check-in bonus points credited."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "userId",
+        "platformName",
+        "platformUrl",
+        "category",
+        "accountEmail",
+        "pointsAwarded",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ConciergeChatMessage": {
+      "title": "ConciergeChatMessage",
+      "description": "Persisted message in the Gemini-powered RewardsHub concierge chat.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID."
+        },
+        "senderRole": {
+          "type": "string",
+          "enum": ["user", "assistant"],
+          "description": "Message author role."
+        },
+        "text": {
+          "type": "string",
+          "description": "Message body."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "userId",
+        "senderRole",
+        "text",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Private user account and points balance."
+    },
+    "/users/{userId}/withdrawals/{withdrawalId}": {
+      "schema": { "$ref": "#/entities/WithdrawalRecord" },
+      "description": "User withdrawal and gift card redemption ledger."
+    },
+    "/users/{userId}/partner_activities/{activityId}": {
+      "schema": { "$ref": "#/entities/PartnerActivityRecord" },
+      "description": "User partner earning platform visit history."
+    },
+    "/users/{userId}/chat_messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ConciergeChatMessage" },
+      "description": "User AI concierge conversation history."
+    }
+  }
+}

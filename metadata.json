@@ -1,0 +1,6 @@
+{
+  "name": "RewardsHub",
+  "description": "RewardsHub is a rewards and earning platform where users can complete surveys, play games, and watch videos to earn points and withdraw them for real cash and gift cards.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
